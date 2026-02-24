@@ -17,6 +17,12 @@ class ComplaintModel {
   final String assignedRole;
   final String resolutionNote;
   final String proofImage;
+  final DateTime lastUpdated;
+  final int reopenCount;
+  final bool isMajorFault;
+  final bool isSafetyRisk;
+  final String currentOwnerRole;
+  final DateTime? aeeDeadline;
 
   const ComplaintModel({
     required this.complaintId,
@@ -35,6 +41,13 @@ class ComplaintModel {
     required this.assignedRole,
     required this.resolutionNote,
     required this.proofImage,
+    required this.lastUpdated,
+    this.reopenCount = 0,
+    this.isMajorFault = false,
+    this.isSafetyRisk = false,
+    this.currentOwnerRole = 'AE',
+    this.aeeDeadline,
+
   });
 
   factory ComplaintModel.fromFirestore(
@@ -71,6 +84,16 @@ class ComplaintModel {
       resolutionNote: (data['resolutionNote'] ?? 'Not Added').toString(),
       proofImage:
       (data['proofImage'] ?? 'placeholder_image_url').toString(),
+      lastUpdated: data['lastUpdated'] != null
+          ? (data['lastUpdated'] as Timestamp).toDate()
+          : DateTime.now(),
+      reopenCount: data['reopenCount'] ?? 0,
+      isMajorFault: data['isMajorFault'] ?? false,
+      isSafetyRisk: data['isSafetyRisk'] ?? false,
+      currentOwnerRole: data['currentOwnerRole'] ?? 'AE',
+      aeeDeadline: data['aeeDeadline'] != null
+          ? (data['aeeDeadline'] as Timestamp).toDate()
+          : null,
     );
   }
 

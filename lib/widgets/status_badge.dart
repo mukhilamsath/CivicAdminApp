@@ -1,29 +1,47 @@
 import 'package:flutter/material.dart';
-import '../models/admin_complaint.dart';
 
 class StatusBadge extends StatelessWidget {
-  final WorkflowStatus status;
-  const StatusBadge(this.status, {super.key});
+  final String status;
+
+  const StatusBadge({super.key, required this.status});
 
   Color _color() {
     switch (status) {
-      case WorkflowStatus.approvedAwaitingExecution:
-        return const Color(0xFF1A237E);
-      case WorkflowStatus.awaitingApproval:
-        return const Color(0xFFC62828);
-      case WorkflowStatus.resolved:
+      case 'classified':
+        return Colors.blue;
+
+      case 'under_review':
+        return Colors.deepPurple;
+
+      case 'in_progress':
+        return Colors.orange;
+
+      case 'resolved':
         return Colors.green;
+
+      case 'reopened':
+        return Colors.redAccent;
+
       default:
         return Colors.blueGrey;
     }
   }
 
+  String _formatLabel() {
+    return status
+        .replaceAll('_', ' ')
+        .toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Chip(
-      label: Text(status.name.toUpperCase()),
+      label: Text(_formatLabel()),
       backgroundColor: _color().withOpacity(.12),
-      labelStyle: TextStyle(color: _color(), fontWeight: FontWeight.w600),
+      labelStyle: TextStyle(
+        color: _color(),
+        fontWeight: FontWeight.w600,
+      ),
     );
   }
 }

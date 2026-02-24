@@ -40,5 +40,10 @@ macos/Flutter/ephemeral/
 *.g.dart
 *.freezed.dart
 
+.dart_tool/chrome-device/
+
+# Logs
+*.log
+
 # ================= IDE CACHE =================
 .vscode/

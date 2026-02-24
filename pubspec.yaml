@@ -38,6 +38,8 @@ dependencies:
   google_fonts: ^6.2.1
   firebase_auth: ^5.3.3
   cloud_firestore: ^5.4.0
+  google_maps_flutter: ^2.5.0
+  geolocator: ^10.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

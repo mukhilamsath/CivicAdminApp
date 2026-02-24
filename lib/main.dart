@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'ae_dashboard/ae_dashboard_screen.dart';
 import 'ae_dashboard/ae_login_screen.dart';
+import 'aee_dashboard/aee_home.dart';
+import 'ee_dashboard/ee_home.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -99,7 +101,7 @@ class ElectricityAdminApp extends StatelessWidget {
             return const AeLoginScreen();
           }
 
-          return const AeDashboardScreen();
+          return const EEHome();
         },
       ),
     );
