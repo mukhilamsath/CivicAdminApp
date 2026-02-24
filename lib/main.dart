@@ -1,171 +1,106 @@
-import 'package:flutter/material.dart';
+
 import 'package:firebase_core/firebase_core.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 
-// Import your generated screens and wrappers here
-// import 'auth_wrapper.dart';
+import 'firebase_options.dart';
+import 'ae_dashboard/ae_dashboard_screen.dart';
+import 'ae_dashboard/ae_login_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const ElectricityAdminApp());
 }
 
 class ElectricityAdminApp extends StatelessWidget {
   const ElectricityAdminApp({super.key});
 
+  static const _primaryPurple = Color(0xFF4A148C);
+  static const _secondaryPurple = Color(0xFF6A1B9A);
+  static const _surfaceCard = Color(0xFFF5F2FA);
+
   @override
   Widget build(BuildContext context) {
+    final baseTheme = ThemeData(useMaterial3: true);
+
     return MaterialApp(
-      title: 'TNEB Admin - Peelamedu',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1A237E), // Deep Indigo for Authority
-          primary: const Color(0xFF1A237E),
-          secondary: const Color(0xFFC62828), // Red for Escalations/Urgency
+      title: 'Electricity Admin',
+      theme: baseTheme.copyWith(
+        scaffoldBackgroundColor: Colors.white,
+        colorScheme: baseTheme.colorScheme.copyWith(
+          primary: _primaryPurple,
+          secondary: _secondaryPurple,
           surface: Colors.white,
+          onPrimary: Colors.white,
+          onSurface: Colors.black87,
         ),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(),
         appBarTheme: const AppBarTheme(
-          centerTitle: false,
-          elevation: 0,
-          backgroundColor: Color(0xFF1A237E),
+          backgroundColor: _primaryPurple,
           foregroundColor: Colors.white,
+          elevation: 1,
+          centerTitle: false,
+          titleTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: _surfaceCard,
+          elevation: 2,
+          margin: const EdgeInsets.all(0),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _primaryPurple,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _primaryPurple,
+            side: const BorderSide(color: _primaryPurple),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
-      // Set AuthWrapper as the home to handle AE/AEE/EE routing
-      home: const AdminLandingPage(),
-    );
-  }
-}
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-class AdminLandingPage extends StatefulWidget {
-  const AdminLandingPage({super.key});
+          final user = snapshot.data;
+          if (user == null) {
+            return const AeLoginScreen();
+          }
 
-  @override
-  State<AdminLandingPage> createState() => _AdminLandingPageState();
-}
-
-class _AdminLandingPageState extends State<AdminLandingPage> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    );
-    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          // Background Gradient
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF1A237E), Color(0xFF3949AB)],
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.bolt, color: Colors.amber, size: 80),
-                    const SizedBox(height: 20),
-                    Text(
-                      "Electricity Department\nAdmin Portal",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      "Peelamedu Area Section Office",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
-                        color: Colors.white70,
-                      ),
-                    ),
-                    const SizedBox(height: 60),
-
-                    // Dashboard Login Card
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: Colors.white24),
-                      ),
-                      child: Column(
-                        children: [
-                          _buildLoginButton(
-                              context,
-                              "Official Login",
-                              Icons.admin_panel_settings,
-                                  () {
-                                // Navigate to Login Screen
-                              }
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            "Access restricted to AE, AEE, and EE officials only.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white60, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLoginButton(BuildContext context, String title, IconData icon, VoidCallback onTap) {
-    return SizedBox(
-      width: double.infinity,
-      height: 60,
-      child: ElevatedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon),
-        label: Text(title),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1A237E),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
+          return const AeDashboardScreen();
+        },
       ),
     );
   }
