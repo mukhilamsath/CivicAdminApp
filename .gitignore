@@ -45,5 +45,12 @@ macos/Flutter/ephemeral/
 # Logs
 *.log
 
+# Flutter
+.dart_tool/
+build/
+
+# IDE
+.idea/
+
 # ================= IDE CACHE =================
 .vscode/
